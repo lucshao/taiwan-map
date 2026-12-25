@@ -89,6 +89,11 @@
     --label:#1f2a33; --label-halo:rgba(255,255,255,.95); --zip:#43545f;
     --shadow:0 4px 18px rgba(60,50,20,.18);
   }
+  /* 台鐵／高鐵／高速公路的台灣本島輪廓：淡色陸地＋海岸線，墊在路線下層 */
+  .rail-outline{pointer-events:none;}
+  .rail-outline .coast{fill:none; stroke:#71865f; stroke-width:6.2px; stroke-linejoin:round;}
+  /* 填色同色描邊蓋住縣界接縫的抗鋸齒殘線，只留外圍海岸線約 2px */
+  .rail-outline .land{fill:#e7ebd3; stroke:#e7ebd3; stroke-width:2.2px; stroke-linejoin:round;}
   .mrt-line{fill:none; stroke-linejoin:round; stroke-linecap:round; pointer-events:none;}
   .mrt-hit{fill:none; stroke:rgba(0,0,0,0); stroke-linejoin:round; stroke-linecap:round; cursor:pointer;}
   .mrt-walk{fill:none; stroke:#64748b; stroke-dasharray:2 5; stroke-linecap:round; pointer-events:none;}
@@ -325,9 +330,10 @@
     .fade-in{animation:none;} #info{transition:none;} #speakBtn.playing{animation:none;}
   }
   @media (max-width:560px){
-    .title-chip{padding:6px 11px 7px;}
+    .title-chip{padding:6px 11px 7px; max-width:calc(100vw - 165px);}
     .title-chip .name{font-size:17px;}
-    .title-chip .sub{font-size:11px;}
+    /* 高速公路副標較長：手機上換行，不把返回鍵擠出畫面 */
+    .title-chip .sub{font-size:11px; white-space:normal;}
     .bar{gap:7px; left:9px; right:9px;}
     #backBtn{font-size:14px; padding:9px 12px; min-height:44px; gap:4px;}
     #backBtn svg{width:15px; height:15px;}
@@ -1595,6 +1601,42 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     render();
   }
   function stationXY(sid){ var s = mrt.data.stations[sid]; return [s[2], s[3]]; }
+
+  /* 台灣本島輪廓（台鐵／高鐵／高速公路共用，與站點同一地理座標）：
+     路網座標 x = 92×(經度−120)、y = 112×(25.35−緯度)；
+     主地圖縣市界線 x = 92×經度−52.8、y = −100×緯度，
+     故界線以 translate(-10987.2,2839.2) scale(1,1.12) 換到路網座標，
+     比例與相對位置與各站／交流道完全一致（北部貼北海岸、
+     東部幹線貼東海岸、高鐵沿西部、國道5往東北宜蘭）。
+     每縣只取最長的一段子路徑＝本島陸地，排除龜山島、小琉球、
+     綠島、蘭嶼、外傘頂洲等離島，以及新北市／嘉義縣內的飛地洞。
+     先描邊再填色：填色蓋住描邊內半與縣界，只剩外半圈海岸線，
+     不會出現縣市界線。輪廓與路線同在 worldG 內，放大拖移同步。 */
+  var RAIL_OUTLINE_BBOX = [3.2, 5.6, 184.6, 386.8]; // 本島在路網座標的範圍
+  var railOutlinePaths = null;
+  function addRailOutline(g){
+    if(!railOutlinePaths){
+      railOutlinePaths = DATA.counties.filter(function(c){
+        return INSET_IDS.indexOf(c.id) < 0;
+      }).map(function(c){
+        var seg = c.path.split('Z').filter(function(x){ return x; })
+          .sort(function(a, b){ return b.length - a.length; })[0];
+        return seg + 'Z';
+      });
+    }
+    var og = el('g', { 'class':'rail-outline', 'aria-hidden':'true',
+      transform:'translate(-10987.2,2839.2) scale(1,1.12)' });
+    railOutlinePaths.forEach(function(d){
+      og.appendChild(el('path', { d:d, 'class':'coast',
+                                  'vector-effect':'non-scaling-stroke' }));
+    });
+    railOutlinePaths.forEach(function(d){
+      og.appendChild(el('path', { d:d, 'class':'land',
+                                  'vector-effect':'non-scaling-stroke' }));
+    });
+    g.appendChild(og);
+  }
+
   function renderMrt(){
     var data = mrt.data;
     var xs = [], ys = [];
@@ -1603,8 +1645,10 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     });
     var bbox = [Math.min.apply(null,xs), Math.min.apply(null,ys),
                 Math.max.apply(null,xs), Math.max.apply(null,ys)];
-    if(data.rail){ // 台鐵／高鐵全圖留邊，端點站名（基隆、枋寮）不貼邊被標題列壓到
-      var padX = (bbox[2]-bbox[0])*0.05, padY = (bbox[3]-bbox[1])*0.035;
+    if(data.rail){ // 三張路網圖以台灣本島輪廓為準全圖入鏡，再留一點邊
+                   // 給靠海站名（基隆、枋寮等），不貼邊被標題列壓到
+      bbox = unionBBox([bbox, RAIL_OUTLINE_BBOX]);
+      var padX = (bbox[2]-bbox[0])*0.035, padY = (bbox[3]-bbox[1])*0.02;
       bbox = [bbox[0]-padX, bbox[1]-padY, bbox[2]+padX, bbox[3]+padY];
     }
     var legendW = legend.offsetWidth || 132;
@@ -1619,6 +1663,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     mrt.tr = tr;
     var g = el('g', { transform:'translate('+tr.ox+','+tr.oy+') scale('+tr.s+')' });
     worldG.appendChild(g);
+    if(data.rail) addRailOutline(g); // 本島輪廓墊在路線與標籤下層
     // 站外步行轉乘虛線
     data.walk.forEach(function(pair){
       var a = stationXY(pair[0]), b = stationXY(pair[1]);
