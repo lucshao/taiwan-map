@@ -94,6 +94,10 @@
   .rail-outline .coast{fill:none; stroke:#71865f; stroke-width:6.2px; stroke-linejoin:round;}
   /* 填色同色描邊蓋住縣界接縫的抗鋸齒殘線，只留外圍海岸線約 2px */
   .rail-outline .land{fill:#e7ebd3; stroke:#e7ebd3; stroke-width:2.2px; stroke-linejoin:round;}
+  /* 捷運圖的市區輪廓：淡色填色區分城市、邊界清楚，墊在路線下層 */
+  .city-outline{pointer-events:none;}
+  .city-lbl{font-weight:800; stroke:rgba(255,255,255,.92); stroke-width:3.5px;
+    paint-order:stroke; stroke-linejoin:round; pointer-events:none;}
   .mrt-line{fill:none; stroke-linejoin:round; stroke-linecap:round; pointer-events:none;}
   .mrt-hit{fill:none; stroke:rgba(0,0,0,0); stroke-linejoin:round; stroke-linecap:round; cursor:pointer;}
   .mrt-walk{fill:none; stroke:#64748b; stroke-dasharray:2 5; stroke-linecap:round; pointer-events:none;}
@@ -1436,7 +1440,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     mrtLoading = true;
     mrtBtn.classList.add('loading');
     var s = document.createElement('script');
-    s.src = 'assets/mrt-' + city + '.js?v=10';
+    s.src = 'assets/mrt-' + city + '.js?v=11';
     s.onload = function(){
       mrtLoading = false; mrtBtn.classList.remove('loading');
       if(window[varName]) enterMrt(city, county, window[varName]);
@@ -1637,6 +1641,24 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     g.appendChild(og);
   }
 
+  /* 市區輪廓（台北捷運：臺北／新北／桃園三市；高雄捷運：高雄市）：
+     輪廓路徑在捷運資料檔的 outline 欄位，已換算到與站點相同的
+     示意座標（站點為中心放大的示意排版，輪廓以錨點站校準同一映射：
+     淡水在新北西北端、機場捷運往西南到桃園機場與中壢、文湖線在
+     臺北市東側、新店與三鶯在新北南邊；岡山在高雄北邊、小港在南邊、
+     哈瑪星靠西海岸、輕軌環在市區西南。遠處山區壓縮使整座城市入鏡，
+     市界附近與站點的相對位置正確）。墊在路線與站名下層，
+     與路線同在 worldG 內，放大拖移、圖例亮線時同步保留。 */
+  function addCityOutline(g, outline){
+    var og = el('g', { 'class':'city-outline', 'aria-hidden':'true' });
+    outline.cities.forEach(function(c){
+      og.appendChild(el('path', { d:c.path, fill:c.fill, stroke:c.stroke,
+        'stroke-width':2.4, 'stroke-linejoin':'round', 'fill-rule':'evenodd',
+        'vector-effect':'non-scaling-stroke' }));
+    });
+    g.appendChild(og);
+  }
+
   function renderMrt(){
     var data = mrt.data;
     var xs = [], ys = [];
@@ -1651,6 +1673,11 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
       var padX = (bbox[2]-bbox[0])*0.035, padY = (bbox[3]-bbox[1])*0.02;
       bbox = [bbox[0]-padX, bbox[1]-padY, bbox[2]+padX, bbox[3]+padY];
     }
+    if(data.outline){ // 捷運圖以市區輪廓為準全圖入鏡，再留一點邊
+      bbox = unionBBox([bbox, data.outline.bbox]);
+      var opadX = (bbox[2]-bbox[0])*0.02, opadY = (bbox[3]-bbox[1])*0.02;
+      bbox = [bbox[0]-opadX, bbox[1]-opadY, bbox[2]+opadX, bbox[3]+opadY];
+    }
     var legendW = legend.offsetWidth || 132;
     var rect;
     if(W < 640 && H > W){ // 手機直式：圖例在底部，路線圖用滿寬度
@@ -1664,6 +1691,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     var g = el('g', { transform:'translate('+tr.ox+','+tr.oy+') scale('+tr.s+')' });
     worldG.appendChild(g);
     if(data.rail) addRailOutline(g); // 本島輪廓墊在路線與標籤下層
+    if(data.outline) addCityOutline(g, data.outline); // 市區輪廓墊在路線與標籤下層
     // 站外步行轉乘虛線
     data.walk.forEach(function(pair){
       var a = stationXY(pair[0]), b = stationXY(pair[1]);
@@ -1769,6 +1797,22 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
       labelG.appendChild(hit);
       job.transfer = transfer; job.onHighlight = onHighlight;
       job.isSvc = isSvc; job.isFuel = isFuel;
+    });
+    // 市名小字（放在不擋路線的空處）：先佔位，站名標籤會避開；
+    // 被標題列／圖例擋到時不畫，放大拖移後位置跟著輪廓走
+    if(data.outline) data.outline.cities.forEach(function(c){
+      var cx = (c.label[0]*tr.s + tr.ox)*zoom.k + zoom.tx;
+      var cy = (c.label[1]*tr.s + tr.oy)*zoom.k + zoom.ty;
+      var cw = c.name.length*16 + 8;
+      var cbox = [cx - cw/2, cy - 13, cx + cw/2, cy + 13];
+      if(cbox[0] < 2 || cbox[2] > W-2 || cbox[1] < 60 || cbox[3] > H-4) return;
+      if(placed.some(function(p){ return overlaps(cbox, p); })) return;
+      placed.push(cbox);
+      var ct = el('text', { 'class':'city-lbl', x:cx, y:cy + 6,
+                            'font-size':16, 'text-anchor':'middle',
+                            fill:c.labelColor });
+      ct.textContent = c.name;
+      labelG.appendChild(ct);
     });
     // 站名＋代碼標籤：轉乘站、端點先放，放不下的放大後自動出現，永不重疊
     jobs.sort(function(a,b){
