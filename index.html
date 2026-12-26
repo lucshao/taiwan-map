@@ -94,8 +94,10 @@
   .rail-outline .coast{fill:none; stroke:#71865f; stroke-width:6.2px; stroke-linejoin:round;}
   /* 填色同色描邊蓋住縣界接縫的抗鋸齒殘線，只留外圍海岸線約 2px */
   .rail-outline .land{fill:#e7ebd3; stroke:#e7ebd3; stroke-width:2.2px; stroke-linejoin:round;}
-  /* 捷運圖的市區輪廓：淡色填色區分城市、邊界清楚，墊在路線下層 */
+  /* 台北捷運的市區輪廓：臺北市淡色填色；新北／桃園只用虛線標市界，
+     不填色，墊在路線與站名下層 */
   .city-outline{pointer-events:none;}
+  .city-boundary{fill:none; stroke-linejoin:round; stroke-linecap:round;}
   .city-lbl{font-weight:800; stroke:rgba(255,255,255,.92); stroke-width:3.5px;
     paint-order:stroke; stroke-linejoin:round; pointer-events:none;}
   .mrt-line{fill:none; stroke-linejoin:round; stroke-linecap:round; pointer-events:none;}
@@ -1440,7 +1442,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     mrtLoading = true;
     mrtBtn.classList.add('loading');
     var s = document.createElement('script');
-    s.src = 'assets/mrt-' + city + '.js?v=11';
+    s.src = 'assets/mrt-' + city + '.js?v=12';
     s.onload = function(){
       mrtLoading = false; mrtBtn.classList.remove('loading');
       if(window[varName]) enterMrt(city, county, window[varName]);
@@ -1641,19 +1643,30 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     g.appendChild(og);
   }
 
-  /* 市區輪廓（台北捷運：臺北／新北／桃園三市；高雄捷運：高雄市）：
-     輪廓路徑在捷運資料檔的 outline 欄位，已換算到與站點相同的
-     示意座標（站點為中心放大的示意排版，輪廓以錨點站校準同一映射：
-     淡水在新北西北端、機場捷運往西南到桃園機場與中壢、文湖線在
-     臺北市東側、新店與三鶯在新北南邊；岡山在高雄北邊、小港在南邊、
-     哈瑪星靠西海岸、輕軌環在市區西南。遠處山區壓縮使整座城市入鏡，
-     市界附近與站點的相對位置正確）。墊在路線與站名下層，
-     與路線同在 worldG 內，放大拖移、圖例亮線時同步保留。 */
+  /* 市區輪廓與市界（只有台北捷運圖；高雄捷運圖不畫市區輪廓）：
+     路徑在捷運資料檔的 outline 欄位，已換算到與站點相同的示意座標
+     （站點為中心放大的示意排版，市界以錨點站校準同一映射，並逐站
+     核對落點與實際行政區一致：東側葫洲、東湖、南港軟體園區、南港、
+     南港展覽館與南側景美、萬隆都在臺北市界內，大坪林起在新北側；
+     北側關渡在界內、竹圍起在新北側；西側龍山寺、北門、大橋頭在
+     界內，江子翠、台北橋起在新北側；淡水／新店／三鶯在新北側、
+     機場捷運過界後在桃園側）。
+     cities：臺北市淡橘填色＋實線邊界，照舊完整呈現。
+     boundaries：新北市與桃園市不畫完整輪廓、不填色，只用虛線標
+     相鄰市界——藍色虛線沿臺北市界（即新北與臺北的市界）一圈，
+     綠色虛線沿新北與桃園的市界，由北邊海岸往南畫到圖面下緣，
+     不呈現兩市全境。墊在路線與站名下層，與路線同在 worldG 內，
+     放大拖移、圖例亮線時同步保留。 */
   function addCityOutline(g, outline){
     var og = el('g', { 'class':'city-outline', 'aria-hidden':'true' });
     outline.cities.forEach(function(c){
       og.appendChild(el('path', { d:c.path, fill:c.fill, stroke:c.stroke,
         'stroke-width':2.4, 'stroke-linejoin':'round', 'fill-rule':'evenodd',
+        'vector-effect':'non-scaling-stroke' }));
+    });
+    (outline.boundaries || []).forEach(function(b){
+      og.appendChild(el('path', { d:b.path, 'class':'city-boundary',
+        stroke:b.stroke, 'stroke-width':3, 'stroke-dasharray':'10 6',
         'vector-effect':'non-scaling-stroke' }));
     });
     g.appendChild(og);
@@ -1673,7 +1686,8 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
       var padX = (bbox[2]-bbox[0])*0.035, padY = (bbox[3]-bbox[1])*0.02;
       bbox = [bbox[0]-padX, bbox[1]-padY, bbox[2]+padX, bbox[3]+padY];
     }
-    if(data.outline){ // 捷運圖以市區輪廓為準全圖入鏡，再留一點邊
+    if(data.outline){ // 台北捷運：站點＋臺北市輪廓全圖入鏡，再留一點邊
+                      // （新北／桃園虛線市界都在此範圍內，不另擴大圖面）
       bbox = unionBBox([bbox, data.outline.bbox]);
       var opadX = (bbox[2]-bbox[0])*0.02, opadY = (bbox[3]-bbox[1])*0.02;
       bbox = [bbox[0]-opadX, bbox[1]-opadY, bbox[2]+opadX, bbox[3]+opadY];
@@ -1691,7 +1705,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     var g = el('g', { transform:'translate('+tr.ox+','+tr.oy+') scale('+tr.s+')' });
     worldG.appendChild(g);
     if(data.rail) addRailOutline(g); // 本島輪廓墊在路線與標籤下層
-    if(data.outline) addCityOutline(g, data.outline); // 市區輪廓墊在路線與標籤下層
+    if(data.outline) addCityOutline(g, data.outline); // 臺北市輪廓＋新北／桃園虛線市界，墊在路線與標籤下層
     // 站外步行轉乘虛線
     data.walk.forEach(function(pair){
       var a = stationXY(pair[0]), b = stationXY(pair[1]);
@@ -1798,9 +1812,10 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
       job.transfer = transfer; job.onHighlight = onHighlight;
       job.isSvc = isSvc; job.isFuel = isFuel;
     });
-    // 市名小字（放在不擋路線的空處）：先佔位，站名標籤會避開；
-    // 被標題列／圖例擋到時不畫，放大拖移後位置跟著輪廓走
-    if(data.outline) data.outline.cities.forEach(function(c){
+    // 市名小字（臺北市在填色區內；新北市／桃園市標在各自區域的空處，
+    // 讓小孩知道虛線哪邊是哪一市）：先佔位，站名標籤會避開；
+    // 被標題列／圖例擋到時不畫，放大拖移後位置跟著市界走
+    if(data.outline) data.outline.cities.concat(data.outline.boundaries || []).forEach(function(c){
       var cx = (c.label[0]*tr.s + tr.ox)*zoom.k + zoom.tx;
       var cy = (c.label[1]*tr.s + tr.oy)*zoom.k + zoom.ty;
       var cw = c.name.length*16 + 8;
