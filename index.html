@@ -94,8 +94,9 @@
   .rail-outline .coast{fill:none; stroke:#71865f; stroke-width:6.2px; stroke-linejoin:round;}
   /* 填色同色描邊蓋住縣界接縫的抗鋸齒殘線，只留外圍海岸線約 2px */
   .rail-outline .land{fill:#e7ebd3; stroke:#e7ebd3; stroke-width:2.2px; stroke-linejoin:round;}
-  /* 台北捷運的市區輪廓：臺北市淡色填色；新北／桃園只用虛線標市界，
-     不填色，墊在路線與站名下層 */
+  /* 台北捷運的市區輪廓：臺北市淡橘填色、桃園市淡綠填色（只填
+     市界與海岸以內的實際範圍）；新北不填色、只用虛線標市界，
+     墊在路線與站名下層 */
   .city-outline{pointer-events:none;}
   .city-boundary{fill:none; stroke-linejoin:round; stroke-linecap:round;}
   .city-lbl{font-weight:800; stroke:rgba(255,255,255,.92); stroke-width:3.5px;
@@ -379,9 +380,75 @@
     body.mrt-mode #info{bottom:calc(var(--legendH,170px) + 16px);}
     body.mrt-mode #zoomCtl{bottom:calc(var(--legendH,170px) + 86px);}
   }
+
+  /* 台灣地形圖入口：首頁左下角（縣市／路線圖頁隱藏，比照左欄三鍵） */
+  #terrainBtn{
+    position:absolute; left:12px; bottom:12px; z-index:5;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    min-height:46px; padding:10px 16px; border:0; border-radius:999px;
+    background:#9a3412; color:#ffffff; font:inherit; font-size:16px; font-weight:800;
+    box-shadow:var(--shadow); cursor:pointer; letter-spacing:.06em; white-space:nowrap;
+  }
+  #terrainBtn:active{transform:scale(.97);}
+  #terrainBtn svg{width:21px; height:21px; flex:none;}
+  #terrainBtn.loading{opacity:.65;}
+  body.home #hint{left:182px; max-width:min(60vw,400px);}
+
+  /* 地形圖頁固定淺色（像立體模型，舊平板也清楚） */
+  body.terrain-mode{
+    --sea1:#e8f5fa; --sea2:#c9e9f4; --ink:#1f2a33; --muted:#52636f;
+    --chip:rgba(255,255,255,.92); --chip-border:rgba(31,42,51,.16);
+    --label:#1f2a33; --label-halo:rgba(255,255,255,.95); --zip:#43545f;
+    --shadow:0 4px 18px rgba(15,60,80,.2);
+  }
+  #terrain{
+    position:absolute; inset:0; z-index:4; display:none; overflow:hidden;
+    background:linear-gradient(180deg,#e6f4fa 0%,#cdeef7 55%,#b7e2f0 100%);
+  }
+  #terrain.show{display:block;}
+  #terrainCanvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab;}
+  #terrainCanvas:active{cursor:grabbing;}
+  #terrainLabels{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+  .t-label{
+    position:absolute; left:0; top:0; pointer-events:auto; cursor:pointer;
+    display:flex; align-items:center; gap:4px; white-space:nowrap;
+    border:1px solid rgba(31,42,51,.18); border-radius:999px;
+    background:rgba(255,255,255,.88); color:#1f2a33; font:inherit;
+    font-size:13.5px; font-weight:800; line-height:1; padding:5px 9px 6px;
+    box-shadow:0 2px 8px rgba(15,45,60,.18);
+    transition:opacity .18s ease; will-change:transform,opacity;
+  }
+  .t-label .sym{font-size:11px; line-height:1;}
+  .t-label .num{font-weight:800; font-variant-numeric:tabular-nums;}
+  .t-label.peak{color:#7c2d12;} .t-label.peak .sym{color:#9a3412;}
+  .t-label.city{color:#881337;} .t-label.city .sym{color:#e11d48;}
+  .t-label.river{color:#075985;} .t-label.river .sym{color:#0284c7;}
+  .t-label.lake{color:#075985;} .t-label.lake .sym{color:#0ea5e9;}
+  .t-label.selected{background:#fff7ed; outline:2px solid #9a3412;}
+  #terrainLegend{
+    position:absolute; left:12px; top:78px; z-index:5; width:150px;
+    background:var(--chip); border:1px solid var(--chip-border); border-radius:14px;
+    padding:8px 11px 9px; box-shadow:var(--shadow); backdrop-filter:blur(6px);
+  }
+  #terrainLegend .row{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; padding:2.5px 0;}
+  #terrainLegend .sym{width:18px; text-align:center; flex:none; font-size:13px;}
+  #terrainLegend .src{margin-top:6px; padding-top:6px; border-top:1px solid var(--chip-border);
+    font-size:10.5px; line-height:1.45; color:var(--muted); font-weight:600;}
+  @media (max-width:640px){
+    #terrainBtn{left:9px; bottom:10px; min-height:44px; padding:9px 13px; font-size:15px;}
+    body.home #hint{left:158px; bottom:10px; max-width:calc(100vw - 232px);}
+    body.home #hint .main{font-size:12px; line-height:1.35;}
+    .t-label{font-size:12.5px; padding:4px 8px 5px;}
+    #terrainLegend{left:9px; right:74px; width:auto; top:auto; bottom:64px;
+      display:flex; flex-wrap:wrap; column-gap:12px; padding:6px 10px 7px;}
+    #terrainLegend .row{font-size:12.5px; padding:1.5px 0;}
+    #terrainLegend .src{flex:1 1 100%; margin-top:4px; padding-top:4px;}
+    body.terrain-mode #info{bottom:168px;}
+    body.terrain-mode #hint{display:none;}
+  }
 </style>
 </head>
-<body>
+<body class="home">
 <div id="stage">
   <svg id="map" role="application" aria-label="台灣互動地圖"></svg>
 
@@ -430,6 +497,23 @@
   </div>
 
   <div id="legend" aria-label="捷運路線圖例"></div>
+
+  <button id="terrainBtn" type="button" aria-label="看台灣地形圖">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5.5-9 3.5 5L15 9l6 10z"/><path d="M8.5 10l1.2 2M15 9l1.4 2.2"/></svg>
+    台灣地形圖
+  </button>
+
+  <div id="terrain" role="application" aria-label="台灣立體地形圖，單指拖曳翻轉">
+    <canvas id="terrainCanvas"></canvas>
+    <div id="terrainLabels"></div>
+    <div id="terrainLegend" aria-label="地形圖圖例">
+      <div class="row"><span class="sym" style="color:#9a3412">&#9650;</span>高山（公尺）</div>
+      <div class="row"><span class="sym" style="color:#0284c7">&#8767;</span>河流</div>
+      <div class="row"><span class="sym" style="color:#0ea5e9">&#9679;</span>湖泊・水庫</div>
+      <div class="row"><span class="sym" style="color:#e11d48">&#9679;</span>城市</div>
+      <div class="src">高程資料：公開 DEM（SRTM／GMTED）<br>高度誇張約 10 倍</div>
+    </div>
+  </div>
 
   <div id="hint">
     <div class="main" id="hintMain">點選縣市可看鄉、鎮、區及郵遞區號，兩指可放大</div>
@@ -909,6 +993,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
 
   function render(){
     W = stage.clientWidth; H = stage.clientHeight;
+    if(view.type === 'terrain'){ drawTerrain(); return; }
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     while(svg.firstChild) svg.removeChild(svg.firstChild);
     groups = [];
@@ -924,7 +1009,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
   }
 
   function renderTaiwan(){
-    var topPad = 66, botPad = 58;
+    var topPad = 66, botPad = W <= 640 ? 122 : 118; // 底部一列（地形圖鍵＋提示）不遮南端與離島框
     // 左上標題下方直欄（台鐵／高鐵／高速公路）：離島框排在它下方、
     // 主島排在它右邊，三鍵不遮縣市與標籤
     var railRect = null;
@@ -1335,6 +1420,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
   }
   var labelRaf = 0;
   function applyZoom(){
+    if(view.type === 'terrain' || !worldG) return;
     clampZoom();
     worldG.setAttribute('transform',
       'translate('+zoom.tx+','+zoom.ty+') scale('+zoom.k+')');
@@ -1354,9 +1440,9 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
   }
   function resetZoom(){ zoom = { k:1, tx:0, ty:0 }; applyZoom(); }
 
-  document.getElementById('zoomIn').addEventListener('click', function(){ zoomAt(W/2, H/2, 1.6); });
-  zoomOutBtn.addEventListener('click', function(){ zoomAt(W/2, H/2, 1/1.6); });
-  zoomResetBtn.addEventListener('click', resetZoom);
+  document.getElementById('zoomIn').addEventListener('click', function(){ if(view.type === 'terrain') terrainZoomBy(1.35); else zoomAt(W/2, H/2, 1.6); });
+  zoomOutBtn.addEventListener('click', function(){ if(view.type === 'terrain') terrainZoomBy(1/1.35); else zoomAt(W/2, H/2, 1/1.6); });
+  zoomResetBtn.addEventListener('click', function(){ if(view.type === 'terrain') resetTerrainView(); else resetZoom(); });
   svg.addEventListener('wheel', function(ev){
     ev.preventDefault();
     var r = svg.getBoundingClientRect();
@@ -1442,7 +1528,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     mrtLoading = true;
     mrtBtn.classList.add('loading');
     var s = document.createElement('script');
-    s.src = 'assets/mrt-' + city + '.js?v=12';
+    s.src = 'assets/mrt-' + city + '.js?v=13';
     s.onload = function(){
       mrtLoading = false; mrtBtn.classList.remove('loading');
       if(window[varName]) enterMrt(city, county, window[varName]);
@@ -1524,6 +1610,8 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
       '點車站聽站名和代碼 · 點圖例聽路線名稱，兩指可放大';
     backBtn.style.display = 'flex';
     document.getElementById('backLabel').textContent = backText;
+    document.getElementById('terrainBtn').style.display = 'none';
+    document.body.classList.remove('home');
     mrtBtn.style.display = 'none';
     quizEntry.style.display = 'none';
     railEntry.style.display = 'none';
@@ -1650,13 +1738,19 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
      南港展覽館與南側景美、萬隆都在臺北市界內，大坪林起在新北側；
      北側關渡在界內、竹圍起在新北側；西側龍山寺、北門、大橋頭在
      界內，江子翠、台北橋起在新北側；淡水／新店／三鶯在新北側、
-     機場捷運過界後在桃園側）。
+     機場捷運山鼻起在桃園側、林口在新北側，三鶯線鶯桃福德在
+     新北側）。
      cities：臺北市淡橘填色＋實線邊界，照舊完整呈現。
-     boundaries：新北市與桃園市不畫完整輪廓、不填色，只用虛線標
-     相鄰市界——藍色虛線沿臺北市界（即新北與臺北的市界）一圈，
-     綠色虛線沿新北與桃園的市界，由北邊海岸往南畫到圖面下緣，
-     不呈現兩市全境。墊在路線與站名下層，與路線同在 worldG 內，
-     放大拖移、圖例亮線時同步保留。 */
+     boundaries：新北市與桃園市不畫完整輪廓邊線，只用虛線標相鄰
+     市界——藍色虛線沿臺北市界（即新北與臺北的市界）一圈，新北
+     市不填色；綠色虛線沿新北與桃園的市界，由北邊海岸往南畫到
+     圖面下緣。桃園市恢復淡綠填色，但只填實際市境：fillRest 是
+     市界路徑之後沿桃園南界、西邊海岸、北邊海岸回到起點的其餘
+     輪廓（取自先前三市輪廓版的桃園市完整輪廓，含山鼻、鶯桃福
+     德兩小段凹口的微調），path＋fillRest 即完整市境，放大拖移
+     到任何方向填色都不超出市界與海岸；填色內站點正好 A7、A8、
+     A10–A22。墊在路線與站名下層，與路線同在 worldG 內，放大
+     拖移、圖例亮線時同步保留。 */
   function addCityOutline(g, outline){
     var og = el('g', { 'class':'city-outline', 'aria-hidden':'true' });
     outline.cities.forEach(function(c){
@@ -1665,6 +1759,9 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
         'vector-effect':'non-scaling-stroke' }));
     });
     (outline.boundaries || []).forEach(function(b){
+      if(b.fill) // 桃園市淡綠填色：市界＋其餘市境輪廓封口（先填，再疊虛線市界）
+        og.appendChild(el('path', { d:b.path + (b.fillRest || 'Z'),
+          fill:b.fill, stroke:'none', 'fill-rule':'evenodd' }));
       og.appendChild(el('path', { d:b.path, 'class':'city-boundary',
         stroke:b.stroke, 'stroke-width':3, 'stroke-dasharray':'10 6',
         'vector-effect':'non-scaling-stroke' }));
@@ -1705,7 +1802,7 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     var g = el('g', { transform:'translate('+tr.ox+','+tr.oy+') scale('+tr.s+')' });
     worldG.appendChild(g);
     if(data.rail) addRailOutline(g); // 本島輪廓墊在路線與標籤下層
-    if(data.outline) addCityOutline(g, data.outline); // 臺北市輪廓＋新北／桃園虛線市界，墊在路線與標籤下層
+    if(data.outline) addCityOutline(g, data.outline); // 臺北市輪廓＋桃園淡綠填色＋新北／桃園虛線市界，墊在路線與標籤下層
     // 站外步行轉乘虛線
     data.walk.forEach(function(pair){
       var a = stationXY(pair[0]), b = stationXY(pair[1]);
@@ -2236,6 +2333,490 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     quizNewQuestion();
   });
 
+  /* ---------- 台灣地形圖（首頁左下入口，用到才載入資料與語音） ----------
+     全島立體地形：真實高程網格（assets/terrain.js，公開 DEM 取樣）
+     以 canvas 畫家演算法逐格上色（高程分色＋西北光陰影），
+     單指上下拖改變俯仰（俯瞰 0 度到側看 80 度）、左右拖水平旋轉
+     （可轉 180 度看東岸），放手停在該角度；雙指縮放不干擾單指。
+     標籤跟著投影移動，轉到背面／被山擋住時淡出，彼此不重疊；
+     點標籤顯示資訊卡並唸名稱（高山加高度），同一位台灣腔女聲、
+     單一音訊元件 seek 直接播放。離開停聲並重置角度。 */
+  var terrainBtn = document.getElementById('terrainBtn');
+  var terrainEl = document.getElementById('terrain');
+  var terrainCanvas = document.getElementById('terrainCanvas');
+  var terrainLabelsEl = document.getElementById('terrainLabels');
+  var terrainState = null; // {data, az, tilt, zoom, selected, quads, items, labels, grid...}
+  var terrainLoading = false;
+  var TERRAIN_EXAGG = 10; // 高度誇張倍率（圖例有註明）
+
+  function loadTerrain(){
+    if(window.TERRAIN_DATA){ enterTerrain(window.TERRAIN_DATA); return; }
+    if(terrainLoading) return;
+    terrainLoading = true;
+    terrainBtn.classList.add('loading');
+    var sc = document.createElement('script');
+    sc.src = 'assets/terrain.js?v=1';
+    sc.onload = function(){
+      terrainLoading = false; terrainBtn.classList.remove('loading');
+      if(window.TERRAIN_DATA) enterTerrain(window.TERRAIN_DATA);
+    };
+    sc.onerror = function(){
+      terrainLoading = false; terrainBtn.classList.remove('loading');
+      hintMain.textContent = '地形圖資料載入失敗，請再點一次「台灣地形圖」';
+    };
+    document.head.appendChild(sc);
+  }
+  terrainBtn.addEventListener('click', loadTerrain);
+
+  function terrainColor(elev, shade){
+    var stops = [[0,126,200,80],[250,150,196,84],[600,186,190,88],[1000,205,176,92],
+                 [1500,190,142,80],[2100,164,112,70],[2700,140,108,80],[3200,156,138,116],
+                 [3600,206,198,184],[3952,255,255,255]];
+    var a = stops[0], b = stops[stops.length - 1];
+    for(var i = 0; i < stops.length - 1; i++){
+      if(elev >= stops[i][0] && elev <= stops[i+1][0]){ a = stops[i]; b = stops[i+1]; break; }
+    }
+    var t = b[0] > a[0] ? (elev - a[0]) / (b[0] - a[0]) : 0;
+    var r = Math.round((a[1] + (b[1]-a[1])*t) * shade);
+    var g = Math.round((a[2] + (b[2]-a[2])*t) * shade);
+    var bl = Math.round((a[3] + (b[3]-a[3])*t) * shade);
+    return 'rgb(' + Math.min(255,r) + ',' + Math.min(255,g) + ',' + Math.min(255,bl) + ')';
+  }
+
+  function buildTerrain(data){
+    var g = data.grid, nx = g.nx, ny = g.ny;
+    var bin = atob(g.b64), grid = new Int16Array(nx * ny);
+    for(var i = 0; i < nx * ny; i++)
+      grid[i] = bin.charCodeAt(i*2) | (bin.charCodeAt(i*2+1) << 8);
+    // 世界座標（公里）：x 向東、y 向北、z 向上（誇張後）
+    var lonC = (g.lon0 + g.lon1) / 2, latC = (g.lat0 + g.lat1) / 2;
+    var kx = 111.32 * Math.cos(latC * Math.PI / 180), ky = 110.9;
+    function wx(lon){ return (lon - lonC) * kx; }
+    function wy(lat){ return (lat - latC) * ky; }
+    function wz(elev){ return Math.max(0, elev) / 1000 * TERRAIN_EXAGG; }
+    // 頂點高度：相鄰陸地格的平均與最高各半，山峰不被抹平、海岸較圓順
+    var verts = [];
+    for(var j = 0; j <= ny; j++){
+      for(var ii = 0; ii <= nx; ii++){
+        var sum = 0, mx = -1, cnt = 0;
+        [[j-1,ii-1],[j-1,ii],[j,ii-1],[j,ii]].forEach(function(c){
+          if(c[0] >= 0 && c[0] < ny && c[1] >= 0 && c[1] < nx){
+            var v = grid[c[0]*nx + c[1]];
+            if(v >= 0){ sum += v; cnt++; if(v > mx) mx = v; }
+          }
+        });
+        var elev = cnt ? (sum/cnt)*0.5 + mx*0.5 : -1;
+        verts.push({
+          x: wx(g.lon0 + ii*(g.lon1-g.lon0)/nx),
+          y: wy(g.lat1 - j*(g.lat1-g.lat0)/ny),
+          z: elev >= 0 ? wz(elev) : 0, land: cnt > 0, elev: elev
+        });
+      }
+    }
+    var quads = [];
+    for(var jj = 0; jj < ny; jj++){
+      for(var i2 = 0; i2 < nx; i2++){
+        var c00 = verts[jj*(nx+1)+i2], c10 = verts[jj*(nx+1)+i2+1];
+        var c01 = verts[(jj+1)*(nx+1)+i2], c11 = verts[(jj+1)*(nx+1)+i2+1];
+        if(!c00.land && !c10.land && !c01.land && !c11.land) continue;
+        var cellElev = grid[jj*nx+i2];
+        var eAvg = (Math.max(0,c00.elev)+Math.max(0,c10.elev)+
+                    Math.max(0,c01.elev)+Math.max(0,c11.elev)) / 4;
+        // 西北光陰影：坡面朝西北較亮、朝東南較暗，山脈走向清楚
+        var eE = grid[jj*nx + Math.min(nx-1,i2+1)], eW = grid[jj*nx + Math.max(0,i2-1)];
+        var eN = grid[Math.max(0,jj-1)*nx + i2], eS = grid[Math.min(ny-1,jj+1)*nx + i2];
+        var gx = Math.max(0,eE) - Math.max(0,eW), gy = Math.max(0,eN) - Math.max(0,eS);
+        var shade = clamp(1 + (gx - gy) / 2600, 0.66, 1.16);
+        quads.push({ kind:'quad', pts:[c00,c10,c11,c01],
+          cx:(c00.x+c11.x)/2, cy:(c00.y+c11.y)/2, cz:(c00.z+c11.z)/2,
+          color: terrainColor(cellElev >= 0 ? Math.max(eAvg, cellElev*0.72) : eAvg, shade),
+          depth:0 });
+      }
+    }
+    function elevAt(lon, lat){
+      var fx = clamp((lon-g.lon0)/(g.lon1-g.lon0)*nx - 0.5, 0, nx-1.001);
+      var fy = clamp((g.lat1-lat)/(g.lat1-g.lat0)*ny - 0.5, 0, ny-1.001);
+      var x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx-x0, ty = fy-y0;
+      function gv(xx,yy){ return Math.max(0, grid[Math.min(ny-1,yy)*nx + Math.min(nx-1,xx)]); }
+      return (gv(x0,y0)*(1-tx) + gv(x0+1,y0)*tx) * (1-ty) +
+             (gv(x0,y0+1)*(1-tx) + gv(x0+1,y0+1)*tx) * ty;
+    }
+    var items = quads.slice();
+    // 河流：沿簡化河道切小段，與地形一起依深度排序（轉到背面會被山擋住）
+    data.rivers.forEach(function(rv){
+      rv.paths.forEach(function(path){
+        for(var s2 = 0; s2 < path.length - 1; s2++){
+          var a = path[s2], b = path[s2+1];
+          var steps = Math.max(1, Math.round(Math.hypot(b[0]-a[0], b[1]-a[1]) / 0.035));
+          for(var k = 0; k < steps; k++){
+            var lon1 = a[0]+(b[0]-a[0])*k/steps, lat1 = a[1]+(b[1]-a[1])*k/steps;
+            var lon2 = a[0]+(b[0]-a[0])*(k+1)/steps, lat2 = a[1]+(b[1]-a[1])*(k+1)/steps;
+            var p1 = { x:wx(lon1), y:wy(lat1), z:wz(elevAt(lon1,lat1)) + 0.55 };
+            var p2 = { x:wx(lon2), y:wy(lat2), z:wz(elevAt(lon2,lat2)) + 0.55 };
+            items.push({ kind:'river', pts:[p1,p2],
+              cx:(p1.x+p2.x)/2, cy:(p1.y+p2.y)/2, cz:(p1.z+p2.z)/2, depth:0 });
+          }
+        }
+      });
+    });
+    data.lakes.forEach(function(lk){
+      var r = lk.id === 'sunmoon' ? 6.2 : 4.6, pts = [];
+      for(var k = 0; k < 14; k++){
+        var ang = k/14 * Math.PI * 2;
+        pts.push({ x:wx(lk.lon) + Math.cos(ang)*r, y:wy(lk.lat) + Math.sin(ang)*r*0.72,
+                   z:wz(elevAt(lk.lon,lk.lat)) + 0.5 });
+      }
+      items.push({ kind:'lake', pts:pts, cx:wx(lk.lon), cy:wy(lk.lat),
+                   cz:wz(elevAt(lk.lon,lk.lat)) + 0.5, depth:0 });
+    });
+    // 標籤（高山／城市／湖泊／河流）與錨點標記
+    var labels = [];
+    var LABEL_OFF = { xueshan:[-52,-18], nanhu:[54,-22], zhongyangjian:[60,10],
+      qilai:[-52,12], hehuan:[-72,-34], xiuguluan:[68,-32], alishan:[-68,-32],
+      sunmoon:[-52,-16], deji:[46,-18], shimen:[-56,-14], feitsui:[52,-14],
+      danshui:[-92,-22], lanyang:[72,-28], dajia:[-74,28], zhuoshui:[-84,22],
+      zengwen:[-88,16], gaoping:[-80,28], 'xiuguluan-r':[66,18],
+      keelung:[40,-16], taoyuan:[-44,-14], hsinchu:[-46,-6], changhua:[-48,8],
+      nantou:[34,12], pingtung:[40,10], yilan:[42,-12], miaoli:[-44,-12] };
+    function addLabel(type, it, lon, lat, zElev, pri, html){
+      var lb = { type:type, item:it, x:wx(lon), y:wy(lat), z:wz(zElev),
+                 off:LABEL_OFF[it.id] || [0,0],
+                 pri:pri, side:it.side || null, sx:0, sy:0, depth:0, vis:0, w:0, h:0 };
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 't-label ' + type;
+      btn.innerHTML = html;
+      btn.setAttribute('aria-label', it.name + (it.info ? '，' + it.info : ''));
+      btn.addEventListener('click', function(){ selectTerrain(lb); });
+      terrainLabelsEl.appendChild(btn);
+      lb.el = btn;
+      labels.push(lb);
+      return lb;
+    }
+    data.peaks.forEach(function(pk, idx){
+      var lb = addLabel('peak', pk, pk.lon, pk.lat, pk.h, 120 - idx,
+        '<span class="sym">&#9650;</span>' + pk.name +
+        ' <span class="num">' + pk.h + '</span>');
+      items.push({ kind:'peak', cx:lb.x, cy:lb.y, cz:lb.z, depth:0, label:lb });
+    });
+    data.cities.forEach(function(ct){
+      var lb = addLabel('city', ct, ct.lon, ct.lat, elevAt(ct.lon,ct.lat), ct.pri,
+        '<span class="sym">&#9679;</span>' + ct.name);
+      items.push({ kind:'city', cx:lb.x, cy:lb.y, cz:lb.z + 0.3, depth:0, label:lb });
+    });
+    data.lakes.forEach(function(lk, idx){
+      addLabel('lake', lk, lk.lon, lk.lat, elevAt(lk.lon,lk.lat) + 60, 84 - idx,
+        '<span class="sym">&#9679;</span>' + lk.name);
+    });
+    data.rivers.forEach(function(rv, idx){
+      addLabel('river', rv, rv.labelAt[0], rv.labelAt[1],
+        elevAt(rv.labelAt[0], rv.labelAt[1]) + 60, 90 - idx,
+        '<span class="sym">&#8767;</span>' + rv.name);
+    });
+    return { data:data, grid:grid, quads:quads, items:items, labels:labels,
+             az:0, tilt:42, zoom:1, selected:null,
+             halfX:(g.lon1-g.lon0)/2*kx, halfY:(g.lat1-g.lat0)/2*ky,
+             maxZ:wz(3952), raf:0 };
+  }
+
+  function enterTerrain(data){
+    stopVoice();
+    if(mrt) leaveMrt();
+    if(!terrainState) terrainState = buildTerrain(data);
+    primePack(data.pack); // 進地形圖才載語音包，點標籤 seek 即播
+    view = { type:'terrain', county:null };
+    selectedTown = null;
+    document.getElementById('info').classList.remove('show');
+    document.getElementById('hint').style.opacity = '';
+    document.body.classList.add('terrain-mode');
+    document.body.classList.remove('home');
+    terrainEl.classList.add('show');
+    svg.style.visibility = 'hidden';
+    viewName.textContent = '台灣地形圖';
+    viewSub.textContent = '高山・河流・湖泊・城市';
+    hintMain.textContent = '單指上下拖翻轉、左右拖旋轉 · 點標籤聽名稱';
+    backBtn.style.display = 'flex';
+    document.getElementById('backLabel').textContent = '回台灣地圖';
+    mrtBtn.style.display = 'none';
+    quizEntry.style.display = 'none';
+    railEntry.style.display = 'none';
+    terrainBtn.style.display = 'none';
+    terrainState.labels.forEach(function(lb){ lb.w = 0; lb.h = 0; }); // 重新量標籤尺寸
+    updateTerrainZoomBtns();
+    render();
+  }
+  function leaveTerrain(){
+    stopVoice();
+    terrainEl.classList.remove('show');
+    document.body.classList.remove('terrain-mode');
+    svg.style.visibility = '';
+    if(terrainState){
+      terrainState.az = 0; terrainState.tilt = 42; terrainState.zoom = 1;
+      terrainState.selected = null;
+      terrainState.labels.forEach(function(lb){ lb.el.classList.remove('selected'); });
+    }
+    document.getElementById('info').classList.remove('show');
+    document.getElementById('hint').style.opacity = '';
+  }
+  function resetTerrainView(){
+    if(!terrainState) return;
+    terrainState.az = 0; terrainState.tilt = 42; terrainState.zoom = 1;
+    updateTerrainZoomBtns(); drawTerrain();
+  }
+  function terrainZoomBy(f){
+    if(!terrainState) return;
+    terrainState.zoom = clamp(terrainState.zoom * f, 0.65, 2.6);
+    updateTerrainZoomBtns(); drawTerrain();
+  }
+  function updateTerrainZoomBtns(){
+    if(!terrainState) return;
+    zoomOutBtn.disabled = terrainState.zoom <= 0.66;
+    zoomResetBtn.disabled = terrainState.az === 0 && terrainState.tilt === 42 &&
+                            terrainState.zoom === 1;
+  }
+  function speakTerrain(lb){
+    if(terrainState) speakSeg(terrainState.data.pack,
+                               terrainState.data.seg[lb.item.id]);
+  }
+  function selectTerrain(lb){
+    if(!terrainState) return;
+    terrainState.selected = lb;
+    terrainState.labels.forEach(function(o){
+      o.el.classList.toggle('selected', o === lb);
+    });
+    var typeName = { peak:'高山', river:'河流', lake:'湖泊・水庫', city:'城市' }[lb.type];
+    document.getElementById('infoCounty').textContent = typeName;
+    document.getElementById('infoTown').textContent =
+      lb.item.name + (lb.item.sub ? '・' + lb.item.sub : '');
+    document.getElementById('infoZipLabel').textContent = '';
+    var zipEl = document.getElementById('infoZip');
+    zipEl.textContent = lb.item.info || '';
+    zipEl.style.fontSize = (lb.item.info || '').length > 12 ? '14.5px' : '';
+    document.getElementById('info').classList.add('show');
+    document.getElementById('hint').style.opacity = '0';
+    speakTerrain(lb);
+    drawTerrain();
+  }
+
+  function drawTerrain(){
+    var ts = terrainState;
+    if(!ts || view.type !== 'terrain') return;
+    W = stage.clientWidth; H = stage.clientHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5); // 舊 iPad 效能優先
+    if(terrainCanvas.width !== Math.round(W*dpr) ||
+       terrainCanvas.height !== Math.round(H*dpr)){
+      terrainCanvas.width = Math.round(W*dpr);
+      terrainCanvas.height = Math.round(H*dpr);
+    }
+    var ctx = terrainCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var az = ts.az * Math.PI/180, tilt = ts.tilt * Math.PI/180;
+    var cosA = Math.cos(az), sinA = Math.sin(az);
+    var cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+    // 水平旋轉後再俯仰：tilt 0 俯瞰、80 接近側看
+    function rot(x, y, z){
+      var x1 = x*cosA - y*sinA, y1 = x*sinA + y*cosA;
+      return { x:x1, y:-(y1*cosT + z*sinT), d:-y1*sinT + z*cosT };
+    }
+    // 依目前角度自動縮放，任何角度全島都看得見
+    var corners = [];
+    [-ts.halfX, ts.halfX].forEach(function(x){
+      [-ts.halfY, ts.halfY].forEach(function(y){
+        corners.push(rot(x, y, -7)); corners.push(rot(x, y, ts.maxZ));
+      });
+    });
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    corners.forEach(function(c){
+      if(c.x < minX) minX = c.x; if(c.x > maxX) maxX = c.x;
+      if(c.y < minY) minY = c.y; if(c.y > maxY) maxY = c.y;
+    });
+    var leftPad = W >= 760 ? 176 : 14, topPad = 82, botPad = W <= 640 ? 150 : 74;
+    var fitS = Math.min((W - leftPad - 14) / (maxX - minX),
+                        (H - topPad - botPad) / (maxY - minY));
+    var scale = fitS * ts.zoom;
+    var ox = leftPad + (W - leftPad - 14)/2 - (minX + maxX)/2 * scale;
+    var oy = topPad + (H - topPad - botPad)/2 - (minY + maxY)/2 * scale;
+    var camD = 1500;
+    function proj(x, y, z){
+      var r = rot(x, y, z), f = camD / (camD - r.d);
+      return { x:ox + r.x*scale*f, y:oy + r.y*scale*f, d:r.d };
+    }
+    // 海面底板（含厚度側面，像立體模型）
+    var bx = ts.halfX, by = ts.halfY;
+    var top = [proj(-bx,-by,0), proj(bx,-by,0), proj(bx,by,0), proj(-bx,by,0)];
+    var bot = [proj(-bx,-by,-7), proj(bx,-by,-7), proj(bx,by,-7), proj(-bx,by,-7)];
+    function poly(pts, fill, stroke, lw){
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for(var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+      if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+    }
+    for(var e = 0; e < 4; e++){
+      var n2 = (e+1) % 4;
+      poly([top[e], top[n2], bot[n2], bot[e]], e % 2 ? '#5ea8c4' : '#74bcd6');
+    }
+    poly(top, '#a5d9ec', 'rgba(70,140,170,.55)', 1.2);
+    // 地形格／河流／湖泊／標記依深度由遠而近畫
+    ts.items.forEach(function(it){ it.depth = rot(it.cx, it.cy, it.cz).d; });
+    ts.items.sort(function(a, b){ return a.depth - b.depth; });
+    ts.items.forEach(function(it){
+      if(it.kind === 'quad'){
+        poly(it.pts.map(function(p){ return proj(p.x, p.y, p.z); }), it.color, it.color, 1.1);
+      } else if(it.kind === 'river'){
+        var a = proj(it.pts[0].x, it.pts[0].y, it.pts[0].z);
+        var b = proj(it.pts[1].x, it.pts[1].y, it.pts[1].z);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 5.2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = '#1d7fd1'; ctx.lineWidth = 3.4; ctx.stroke();
+      } else if(it.kind === 'lake'){
+        poly(it.pts.map(function(p){ return proj(p.x, p.y, p.z); }),
+             '#2f9be8', 'rgba(255,255,255,.85)', 1.4);
+      } else if(it.kind === 'city'){
+        var c = proj(it.cx, it.cy, it.cz);
+        it.sx = c.x; it.sy = c.y;
+        ctx.beginPath(); ctx.arc(c.x, c.y, 4.6, 0, Math.PI*2);
+        ctx.fillStyle = '#e11d48'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+      } else if(it.kind === 'peak'){
+        var p = proj(it.cx, it.cy, it.cz);
+        it.sx = p.x; it.sy = p.y;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 7); ctx.lineTo(p.x - 6, p.y + 4); ctx.lineTo(p.x + 6, p.y + 4);
+        ctx.closePath();
+        ctx.fillStyle = '#7c2d12'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      if(ts.selected && it.label === ts.selected && (it.kind === 'city' || it.kind === 'peak')){
+        ctx.beginPath(); ctx.arc(it.sx, it.sy, 11, 0, Math.PI*2);
+        ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 2.4; ctx.stroke();
+      }
+    });
+    layoutTerrainLabels(proj, sinA, cosA);
+  }
+
+  function layoutTerrainLabels(proj, sinA, cosA){
+    var ts = terrainState, tiltF = clamp((ts.tilt - 18) / 45, 0, 1);
+    ts.labels.forEach(function(lb){
+      var p = proj(lb.x, lb.y, lb.z);
+      lb.sx = p.x; lb.sy = p.y; lb.depth = p.d;
+      if(!lb.w){ lb.w = lb.el.offsetWidth; lb.h = lb.el.offsetHeight; }
+      // 朝向：城市／河流／湖泊轉到背面時淡出；高山永遠看得見
+      var vis = 1;
+      if(lb.side && tiltF > 0){
+        var sideY = lb.side[0]*sinA + lb.side[1]*cosA; // <0 朝向觀看者
+        vis = clamp(0.62 - sideY*0.85, 0, 1);
+        vis = 1 - tiltF * (1 - vis);
+      }
+      lb.vis = vis;
+    });
+    // 依優先序放標籤，重疊的淡出（不亂飛、不疊字）
+    var placed = [];
+    ts.labels.slice().sort(function(a, b){ return b.pri - a.pri; }).forEach(function(lb){
+      var x = clamp(lb.sx - lb.w/2 + lb.off[0], 4, Math.max(4, W - lb.w - 4));
+      var y = lb.sy - lb.h - 12 + lb.off[1];
+      var show = lb.vis > 0.25 && lb.sx > -40 && lb.sx < W + 40 && lb.sy > 30 && lb.sy < H + 20;
+      if(show && lb !== ts.selected){
+        for(var i = 0; i < placed.length; i++){
+          var q = placed[i];
+          if(x < q.x + q.w + 3 && x + lb.w + 3 > q.x &&
+             y < q.y + q.h + 3 && y + lb.h + 3 > q.y){ show = false; break; }
+        }
+      }
+      if(show) placed.push({ x:x, y:y, w:lb.w, h:lb.h });
+      lb.shown = show;
+      lb.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+      lb.el.style.opacity = show ? String(Math.max(0.35, lb.vis)) : '0';
+      lb.el.style.pointerEvents = show ? 'auto' : 'none';
+    });
+  }
+
+  // 單指拖曳翻轉／旋轉、雙指縮放、輕點選標籤
+  var tPointers = new Map(), tDown = null, tPinchD = 0;
+  terrainCanvas.addEventListener('pointerdown', function(ev){
+    try{ terrainCanvas.setPointerCapture(ev.pointerId); }catch(e){}
+    tPointers.set(ev.pointerId, { x:ev.clientX, y:ev.clientY });
+    if(tPointers.size === 1)
+      tDown = { x:ev.clientX, y:ev.clientY, t:Date.now(), moved:false };
+    else {
+      tDown = null;
+      var pts = Array.from(tPointers.values());
+      tPinchD = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+    }
+  });
+  terrainCanvas.addEventListener('pointermove', function(ev){
+    if(!tPointers.has(ev.pointerId) || !terrainState) return;
+    var prev = tPointers.get(ev.pointerId);
+    tPointers.set(ev.pointerId, { x:ev.clientX, y:ev.clientY });
+    if(tPointers.size === 2){
+      var pts = Array.from(tPointers.values());
+      var d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      if(tPinchD > 0) terrainState.zoom =
+        clamp(terrainState.zoom * d / tPinchD, 0.65, 2.6);
+      tPinchD = d;
+      updateTerrainZoomBtns(); drawTerrain();
+    } else if(tPointers.size === 1 && tDown){
+      var dx = ev.clientX - prev.x, dy = ev.clientY - prev.y;
+      if(Math.hypot(ev.clientX - tDown.x, ev.clientY - tDown.y) > 7) tDown.moved = true;
+      if(tDown.moved){
+        terrainState.az = clamp(terrainState.az + dx * 0.35, -180, 180);
+        terrainState.tilt = clamp(terrainState.tilt + dy * 0.30, 0, 80);
+        updateTerrainZoomBtns();
+        if(!terrainState.raf)
+          terrainState.raf = requestAnimationFrame(function(){
+            terrainState.raf = 0; drawTerrain();
+          });
+      }
+    }
+  });
+  function endTerrainPointer(ev){
+    var wasPinch = tPointers.size > 1;
+    tPointers.delete(ev.pointerId);
+    if(tPointers.size < 2) tPinchD = 0;
+    if(!wasPinch && tDown && !tDown.moved && Date.now() - tDown.t < 600 && terrainState){
+      // 輕點：選最近的標籤錨點；點空處取消選取
+      var r = terrainCanvas.getBoundingClientRect();
+      var px = ev.clientX - r.left, py = ev.clientY - r.top, best = null, bestD = 36;
+      terrainState.labels.forEach(function(lb){
+        if(!lb.shown) return;
+        var d = Math.hypot(lb.sx - px, lb.sy - py);
+        if(d < bestD){ bestD = d; best = lb; }
+      });
+      if(best) selectTerrain(best);
+      else if(terrainState.selected){
+        terrainState.selected = null;
+        terrainState.labels.forEach(function(o){ o.el.classList.remove('selected'); });
+        document.getElementById('info').classList.remove('show');
+        document.getElementById('hint').style.opacity = '';
+        drawTerrain();
+      }
+    }
+    if(tPointers.size === 0) tDown = null;
+  }
+  terrainCanvas.addEventListener('pointerup', endTerrainPointer);
+  terrainCanvas.addEventListener('pointercancel', function(ev){
+    tPointers.delete(ev.pointerId);
+    if(tPointers.size === 0) tDown = null;
+  });
+  document.addEventListener('keydown', function(ev){
+    if(view.type !== 'terrain' || !terrainState) return;
+    var step = ev.shiftKey ? 30 : 10, used = true;
+    if(ev.key === 'ArrowLeft') terrainState.az = clamp(terrainState.az - step, -180, 180);
+    else if(ev.key === 'ArrowRight') terrainState.az = clamp(terrainState.az + step, -180, 180);
+    else if(ev.key === 'ArrowDown') terrainState.tilt = clamp(terrainState.tilt + step, 0, 80);
+    else if(ev.key === 'ArrowUp') terrainState.tilt = clamp(terrainState.tilt - step, 0, 80);
+    else used = false;
+    if(used){ ev.preventDefault(); updateTerrainZoomBtns(); drawTerrain(); }
+  });
+  terrainCanvas.addEventListener('wheel', function(ev){
+    ev.preventDefault();
+    terrainZoomBy(Math.exp(-ev.deltaY * 0.0016));
+  }, { passive:false });
+
   /* ---------- selection / navigation ---------- */
   var viewName = document.getElementById('viewName');
   var viewSub = document.getElementById('viewSub');
@@ -2329,12 +2910,15 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
       : '點鄉鎮市區，聽名稱和郵遞區號 · 放大看小區的名稱';
     backBtn.style.display = 'flex';
     document.getElementById('backLabel').textContent = '返回台灣地圖';
+    document.getElementById('terrainBtn').style.display = 'none';
+    document.body.classList.remove('home');
     mrtBtn.style.display = MRT_CITY[county.id] ? 'flex' : 'none';
     quizEntry.style.display = 'none';
     railEntry.style.display = 'none';
     render();
   }
   function enterTaiwan(){
+    if(view.type === 'terrain') leaveTerrain();
     if(mrt) leaveMrt();
     view = { type:'taiwan', county:null };
     selectedTown = null;
@@ -2347,6 +2931,8 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     mrtBtn.style.display = 'none';
     quizEntry.style.display = 'flex';
     railEntry.style.display = 'flex';
+    document.getElementById('terrainBtn').style.display = 'flex';
+    document.body.classList.add('home');
     render();
   }
   backBtn.addEventListener('click', function(){
@@ -2354,7 +2940,9 @@ var DATA = {"counties":[{"id":"Z","name":"連江縣","color":"#9D8DF1","path":"M
     else enterTaiwan();
   });
   speakBtn.addEventListener('click', function(){
-    if(view.type === 'mrt' && mrt && mrt.selected)
+    if(view.type === 'terrain' && terrainState && terrainState.selected)
+      speakTerrain(terrainState.selected);
+    else if(view.type === 'mrt' && mrt && mrt.selected)
       speakMrt('s_' + mrt.selected);
     else if(selectedTown) speakTown(selectedTown.county.id, selectedTown.town.id);
   });

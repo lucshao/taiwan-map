@@ -2,7 +2,7 @@
    策略：network-first（有網路一定拿最新版，不會卡舊版），
    離線時才用快取的殼層。語音 mp3 不攔截、不快取：
    播放靠 Range 請求 seek，快取介入可能影響 iOS 首字播放。 */
-var CACHE = 'taiwan-map-shell-v1';
+var CACHE = 'taiwan-map-shell-v2';
 var SHELL = [
   './',
   './index.html',
@@ -14,7 +14,8 @@ var SHELL = [
   './assets/mrt-kaohsiung.js',
   './assets/rail-tra.js',
   './assets/rail-thsr.js',
-  './assets/rail-hwy.js'
+  './assets/rail-hwy.js',
+  './assets/terrain.js'
 ];
 
 self.addEventListener('install', function(event){
